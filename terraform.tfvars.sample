@@ -1,0 +1,15 @@
+# Optional overrides. Copy to terraform.tfvars to change the defaults below.
+# (These same values are the built-in defaults in variables.tf.)
+admin_username = "hiro"
+admin_password = "Welcom3Hom3!"
+
+# Number of VMs to create (0..20). They are auto-named win11-<animal>.
+# You can also pass this on the CLI: `make up <count>`.
+vm_count = 1
+
+# Guacamole RDP Proxy (optional, default enabled)
+# FQDN is auto-generated from public IP (no custom domain needed)
+enable_guacamole = true
+# guacamole_admin_ssh_public_key = file("~/.ssh/id_rsa.pub")
+# guacamole_vm_size = "Standard_B2s"
+

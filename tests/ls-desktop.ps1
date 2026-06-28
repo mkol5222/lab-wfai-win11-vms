@@ -1,0 +1,1 @@
+gci -rec c:/users/hiro/Desktop

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows 11 VMs</title>
+  <style>
+    body { font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 2rem; color: #1b1b1f; }
+    h1 { margin-bottom: 0.25rem; }
+    .meta { color: #555; margin-bottom: 1.5rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: 0.6rem 0.9rem; text-align: left; border-bottom: 1px solid #e0e0e0; vertical-align: middle; }
+    th { background: #0078d4; color: #fff; }
+    tr:nth-child(even) { background: #f6f8fa; }
+    code { font-family: SFMono-Regular, Consolas, Menlo, monospace; }
+    .field { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .copy-btn {
+      border: 1px solid #c4c4cc; background: #fff; color: #0078d4; cursor: pointer;
+      border-radius: 4px; padding: 0.1rem 0.4rem; font-size: 0.75rem; line-height: 1.2;
+    }
+    .copy-btn:hover { background: #eaf3fb; }
+    .copy-btn.copied { color: #107c10; border-color: #107c10; }
+  </style>
+</head>
+<body>
+  <h1>Windows 11 VMs</h1>
+  <p class="meta">Resource group <strong>${resource_group}</strong> &middot; Region <strong>${location}</strong> &middot; ${length(vms)} VM(s)</p>
+  <table>
+    <thead>
+      <tr>
+        <th>VM</th>
+        <th>Hostname</th>
+        <th>IP</th>
+        <th>Username</th>
+        <th>Password</th>
+        <th>RDP</th>
+      </tr>
+    </thead>
+    <tbody>
+%{ for name, vm in vms ~}
+      <tr>
+        <td>${name}</td>
+        <td><span class="field"><code>${vm.hostname}</code><button class="copy-btn" data-copy="${vm.hostname}">Copy</button></span></td>
+        <td><span class="field"><code>${vm.ip}</code><button class="copy-btn" data-copy="${vm.ip}">Copy</button></span></td>
+        <td><span class="field"><code>${vm.username}</code><button class="copy-btn" data-copy="${vm.username}">Copy</button></span></td>
+        <td><span class="field"><code>${vm.password}</code><button class="copy-btn" data-copy="${vm.password}">Copy</button></span></td>
+        <td><span class="field"><code>${vm.rdp}</code><button class="copy-btn" data-copy="${vm.rdp}">Copy</button></span></td>
+      </tr>
+%{ endfor ~}
+    </tbody>
+  </table>
+
+  <script>
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('.copy-btn');
+      if (!btn) return;
+      var text = btn.getAttribute('data-copy');
+      var done = function () {
+        var original = btn.textContent;
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(function () { btn.textContent = original; btn.classList.remove('copied'); }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+
+    function fallbackCopy(text, done) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+  </script>
+</body>
+</html>
